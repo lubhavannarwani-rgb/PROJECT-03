@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>California Housing Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 California Housing Price Predictor</h1>
+            <p>Predict house prices using machine learning</p>
+        </header>
+
+        <main>
+            <div class="content-wrapper">
+                <!-- Form Section -->
+                <section class="form-section">
+                    <h2>Enter Property Details</h2>
+                    <form id="predictionForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="MedInc">Median Income ($10,000s)</label>
+                                <input type="number" id="MedInc" name="MedInc" min="0.5" max="15" step="0.01" placeholder="0.5 - 15.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="HouseAge">House Age (years)</label>
+                                <input type="number" id="HouseAge" name="HouseAge" min="1" max="52" step="1" placeholder="1 - 52" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="AveRooms">Average Rooms</label>
+                                <input type="number" id="AveRooms" name="AveRooms" min="1" max="10" step="0.1" placeholder="1 - 10" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="AveBedrms">Average Bedrooms</label>
+                                <input type="number" id="AveBedrms" name="AveBedrms" min="0.5" max="5" step="0.1" placeholder="0.5 - 5" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="Population">Population</label>
+                                <input type="number" id="Population" name="Population" min="100" max="35000" step="1" placeholder="100 - 35000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="AveOccup">Average Occupancy</label>
+                                <input type="number" id="AveOccup" name="AveOccup" min="1" max="10" step="0.1" placeholder="1 - 10" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="Latitude">Latitude</label>
+                                <input type="number" id="Latitude" name="Latitude" min="32" max="42" step="0.01" placeholder="32.0 - 42.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="Longitude">Longitude</label>
+                                <input type="number" id="Longitude" name="Longitude" min="-124" max="-114" step="0.01" placeholder="-124.0 to -114.0" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-predict">Predict Price</button>
+                    </form>
+                </section>
+
+                <!-- Results Section -->
+                <section class="results-section">
+                    <h2>Prediction Results</h2>
+                    
+                    <!-- Loading Spinner -->
+                    <div id="loadingSpinner" class="loading-spinner hidden">
+                        <div class="spinner"></div>
+                        <p>Analyzing property data...</p>
+                    </div>
+
+                    <!-- Error Message -->
+                    <div id="errorMessage" class="error-message hidden"></div>
+
+                    <!-- Result Card -->
+                    <div id="resultCard" class="result-card hidden">
+                        <div class="result-content">
+                            <h3>Predicted House Price</h3>
+                            <div id="predictionResult" class="prediction-price">-</div>
+                            <div id="priceDisplay" class="price-display">$0</div>
+                            <p id="resultMessage" class="result-message"></p>
+                        </div>
+                        <button type="button" class="btn-new-prediction" onclick="resetForm()">New Prediction</button>
+                    </div>
+
+                    <!-- Info Card -->
+                    <div id="infoCard" class="info-card hidden">
+                        <h3>About the Prediction</h3>
+                        <p>This prediction is based on a Linear Regression model trained on California housing data. The model analyzes various features to estimate the median house value.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Info Section -->
+            <section class="info-section">
+                <h2>About This Predictor</h2>
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h4>🎯 How It Works</h4>
+                        <p>This tool uses Linear Regression to predict California housing prices. The model establishes a linear relationship between property features and the target price.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>📊 Features Analyzed</h4>
+                        <p>The model considers 8 features: Median Income, House Age, Average Rooms, Average Bedrooms, Population, Average Occupancy, Latitude, and Longitude.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>💰 Price Range</h4>
+                        <p>California housing prices typically range from $100,000 to $500,000 (in actual dollars). The model outputs prices in $100,000 units internally.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feature Guide Section -->
+            <section class="reference-section">
+                <h2>Feature Guide</h2>
+                <div class="measurement-guide">
+                    <div class="guide-item">
+                        <strong>MedInc:</strong> Median income in block group ($10,000s). Higher income areas have higher home values.
+                    </div>
+                    <div class="guide-item">
+                        <strong>HouseAge:</strong> Median house age in block group (years). Newer or older homes can affect pricing.
+                    </div>
+                    <div class="guide-item">
+                        <strong>AveRooms:</strong> Average number of rooms per household. More rooms typically means higher value.
+                    </div>
+                    <div class="guide-item">
+                        <strong>AveBedrms:</strong> Average number of bedrooms per household.
+                    </div>
+                    <div class="guide-item">
+                        <strong>Population:</strong> Block group population.
+                    </div>
+                    <div class="guide-item">
+                        <strong>AveOccup:</strong> Average number of household members.
+                    </div>
+                    <div class="guide-item">
+                        <strong>Latitude/Longitude:</strong> Geographic location of the block group (affects coastal vs inland pricing).
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 California Housing Price Prediction System | Powered by Machine Learning</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
+
